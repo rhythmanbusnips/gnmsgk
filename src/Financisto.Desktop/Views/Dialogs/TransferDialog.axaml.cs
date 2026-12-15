@@ -1,0 +1,12 @@
+// 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+using Avalonia.Controls;
+
+namespace Financisto.Desktop.Views.Dialogs;
+
+public partial class TransferDialog : UserControl
+{
+    public TransferDialog()
+    {
+        InitializeComponent();
+    }
+}

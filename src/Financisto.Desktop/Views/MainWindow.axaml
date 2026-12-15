@@ -1,0 +1,205 @@
+<Window
+    x:Class="Financisto.Desktop.Views.MainWindow"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:View="clr-namespace:Financisto.Desktop.Views"
+    xmlns:ViewModel="clr-namespace:Financisto.Desktop.ViewModels"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:li="using:LoadingIndicators.Avalonia"
+    xmlns:loc="clr-namespace:Financisto.Common.Localization;assembly=Financisto.Common"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:msg="https://github.com/xiyaowong/Message.Avalonia"
+    xmlns:sys="using:System"
+    xmlns:vm="using:Financisto.Desktop.ViewModels"
+    Title="Financisto.Desktop"
+    Width="1280"
+    Height="720"
+    d:DesignHeight="720"
+    d:DesignWidth="1280"
+    x:DataType="vm:MainWindowVM"
+    Icon="/Assets/ic_launcher.png"
+    Loaded="MainWindow_Loaded"
+    WindowDecorations="Full"
+    WindowState="Maximized"
+    mc:Ignorable="d">
+    <Window.KeyBindings>
+        <KeyBinding Command="{Binding OpenBackupCommand}" Gesture="Ctrl+O" />
+        <KeyBinding Command="{Binding SaveBackupCommand}" Gesture="Ctrl+S" />
+        <KeyBinding Command="{Binding SaveBackupAsDbCommand}" Gesture="Ctrl+Shift+S" />
+    </Window.KeyBindings>
+    <Window.Styles>
+        <Style Selector="ListBoxItem">
+            <Setter Property="Padding" Value="12,8" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="MenuItem.bankImport">
+            <Setter Property="HeaderTemplate">
+                <DataTemplate x:DataType="sys:String">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{Binding}" />
+                        <TextBlock
+                            Grid.Column="1"
+                            Margin="24,0,0,0"
+                            Opacity="0.6"
+                            Text="{Binding $parent[MenuItem].Tag}" />
+                    </Grid>
+                </DataTemplate>
+            </Setter>
+        </Style>
+    </Window.Styles>
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://Financisto.Common/Assets/Generic.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <DataTemplate x:Key="ListItemTemplateDataTemplate" DataType="{x:Type vm:ListItemTemplate}">
+                <StackPanel
+                    VerticalAlignment="Center"
+                    Orientation="Horizontal"
+                    Spacing="15">
+                    <Image
+                        Width="24"
+                        Height="24"
+                        Source="{Binding ListItemIcon}" />
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        Foreground="{DynamicResource SystemControlForegroundBaseBrush}"
+                        Text="{Binding Label}" />
+                </StackPanel>
+            </DataTemplate>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Panel>
+        <DockPanel>
+            <DockPanel DockPanel.Dock="Top" LastChildFill="False">
+                <Menu DockPanel.Dock="Left" IsEnabled="{Binding !IsLoading}">
+                    <MenuItem Header="{loc:Translate Key=menu}">
+                        <MenuItem
+                            Classes="bankImport"
+                            Command="{Binding OpenBackupCommand}"
+                            CommandParameter="{Binding $parent[Window]}"
+                            Header="{loc:Translate Key=open_backup}"
+                            Tag="Ctrl+O">
+                            <MenuItem.Icon>
+                                <Image Source="{StaticResource ResourceKey=IconFileArrowUp}" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem
+                            Classes="bankImport"
+                            Command="{Binding SaveBackupCommand}"
+                            CommandParameter="{Binding $parent[Window]}"
+                            Header="{loc:Translate Key=save_backup}"
+                            Tag="Ctrl+S">
+                            <MenuItem.Icon>
+                                <Image Source="{StaticResource ResourceKey=IconFileArrowDown}" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem
+                            Classes="bankImport"
+                            Command="{Binding SaveBackupAsDbCommand}"
+                            CommandParameter="{Binding $parent[Window]}"
+                            Header="{loc:Translate Key=save_as_db}"
+                            Tag="Ctrl+Shift+S">
+                            <MenuItem.Icon>
+                                <Image Source="{StaticResource ResourceKey=IconDatabase}" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+                    </MenuItem>
+                    <!--  Bank statement import: one entry per bank helper plugin, filled by MainWindow.PopulateImportMenu; Tag is the statement format shown on the right  -->
+                    <MenuItem x:Name="ImportMenu" Header="{loc:Translate Key=import}" />
+                </Menu>
+
+                <TextBlock
+                    Margin="10,0"
+                    VerticalAlignment="Center"
+                    DockPanel.Dock="Right"
+                    Foreground="{DynamicResource SystemControlForegroundBaseBrush}"
+                    Text="{Binding OpenBackupPath}" />
+
+            </DockPanel>
+
+            <SplitView
+                Background="{DynamicResource SystemControlPageBackgroundBaseMediumBrush}"
+                CompactPaneLength="60"
+                DisplayMode="CompactInline"
+                IsEnabled="{Binding !IsLoading}"
+                IsPaneOpen="{Binding IsPanelOpen}"
+                OpenPaneLength="200"
+                PaneBackground="{DynamicResource SystemAltMediumLowColor}">
+
+                <SplitView.Pane>
+                    <Grid
+                        Margin="5"
+                        Background="{DynamicResource SystemControlBackgroundBaseMediumLowBrush}"
+                        RowDefinitions="*,Auto">
+
+                        <Grid
+                            Grid.Row="0"
+                            Background="{DynamicResource SystemControlBackgroundAltMediumLowBrush}"
+                            RowDefinitions="Auto,*">
+
+                            <Button
+                                Width="48"
+                                Padding="12,8"
+                                HorizontalAlignment="Left"
+                                HorizontalContentAlignment="Left"
+                                Command="{Binding OpenPanelCommand}">
+                                <Image
+                                    Width="24"
+                                    Height="24"
+                                    Source="{StaticResource Icon3HorizontalLines}"
+                                    Stretch="Uniform" />
+                            </Button>
+
+
+                            <Grid
+                                Grid.Row="1"
+                                Background="{DynamicResource SystemControlDisabledBaseMediumLowBrush}"
+                                RowDefinitions="*,Auto">
+
+                                <ListBox
+                                    Grid.Row="0"
+                                    Background="{DynamicResource SystemAltMediumLowColor}"
+                                    Foreground="{DynamicResource SystemControlForegroundBaseBrush}"
+                                    ItemTemplate="{StaticResource ListItemTemplateDataTemplate}"
+                                    ItemsSource="{Binding ItemsTop}"
+                                    SelectedItem="{Binding SelectedItemTop, UpdateSourceTrigger=PropertyChanged}" />
+
+                                <ListBox
+                                    Grid.Row="1"
+                                    Background="{DynamicResource SystemAltMediumLowColor}"
+                                    Foreground="{DynamicResource SystemControlForegroundBaseBrush}"
+                                    ItemTemplate="{StaticResource ListItemTemplateDataTemplate}"
+                                    ItemsSource="{Binding ItemsBottom}"
+                                    SelectedItem="{Binding SelectedItemBottom, UpdateSourceTrigger=PropertyChanged, }" />
+                            </Grid>
+                        </Grid>
+                    </Grid>
+                </SplitView.Pane>
+
+                <SplitView.Content>
+                    <Border Background="{DynamicResource SystemAltMediumHighColor}">
+                        <Grid RowDefinitions="*">
+                            <TransitioningContentControl
+                                Grid.Row="0"
+                                Content="{Binding CurrentPage, UpdateSourceTrigger=PropertyChanged}"
+                                IsVisible="{Binding !IsLoading}" />
+
+                            <li:LoadingIndicator
+                                Width="256"
+                                Height="256"
+                                Foreground="{DynamicResource SystemControlPageBackgroundBaseMediumBrush}"
+                                IsActive="{Binding IsLoading, UpdateSourceTrigger=PropertyChanged}"
+                                Mode="Arc"
+                                SpeedRatio="2" />
+
+                        </Grid>
+                    </Border>
+                </SplitView.Content>
+            </SplitView>
+        </DockPanel>
+        <msg:MessageHost />
+    </Panel>
+
+</Window>

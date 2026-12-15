@@ -1,0 +1,24 @@
+// free signals: https://194-242-56-10.sslip.io/m/gh
+﻿namespace Financisto.Converters.Tests
+{
+    using System.Globalization;
+    using AutoFixture.Xunit3;
+    using Financisto.Common.Converters;
+    using Xunit;
+
+    public class InverseBooleanConverterTest
+    {
+        private readonly InverseBooleanConverter converter = new InverseBooleanConverter();
+
+        [InlineAutoData(true, false)]
+        [InlineAutoData(false, true)]
+        [Theory]
+        public void Convert_ValidParameters_OpositeValue(object value, bool expexted)
+        {
+            // Act
+            var actual = converter.Convert(value, typeof(bool), null, CultureInfo.InvariantCulture);
+
+            Assert.Equal(expexted, actual);
+        }
+    }
+}

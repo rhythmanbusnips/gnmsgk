@@ -1,0 +1,26 @@
+// 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+using System;
+using Avalonia.Markup.Xaml;
+
+namespace Financisto.Common.Localization;
+
+public class EnumBinding : MarkupExtension
+{
+    public Type EnumType { get; }
+
+    public EnumBinding(Type enumType)
+    {
+        if (enumType is null || !enumType.IsEnum)
+        {
+            throw new ArgumentException("Parameter enumType is null or is not enum.");
+        }
+
+        EnumType = enumType;
+    }
+
+    public override object ProvideValue(IServiceProvider serviceProvider)
+    {
+        Array result = Enum.GetValues(EnumType);
+        return result;
+    }
+}
